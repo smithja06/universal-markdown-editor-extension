@@ -1,5 +1,15 @@
 # Folio first-release capability matrix
 
+## 1.1.0 status changes
+
+| Capability | 1.1.0 status | Evidence |
+| --- | --- | --- |
+| Platform qualification | Windows 11 x64 and macOS (Apple Silicon and Intel), desktop VS Code 1.100.0 through the current stable | CI desktop suites and VSIX smoke tests on all three, see the [1.1.0 release record](release/1.1.0-release-record.md) |
+| DOCX, XLSX and CSV grid Save on macOS | Saved copies only; the original is never replaced | `tests/vscode/reviewedCopies.vscode.ts` |
+| Workspace image picker | Windows fixed NTFS and internal macOS APFS or HFS+ volumes | `macVolume.test.ts`, `imagePicker.vscode.ts` on macOS runners |
+| Spell check | Markdown Visual, DOCX and TXT, English (US) | `spellcheck.test.ts`, `spellcheck.e2e.ts`, `spellcheck.vscode.ts` |
+| Linux, WSL, Remote | Not claimed | Unit and Chromium tests only |
+
 ## Phase 10.1 status changes
 
 [Phase 10.1 record](phase-10.1-release-qualification.md)

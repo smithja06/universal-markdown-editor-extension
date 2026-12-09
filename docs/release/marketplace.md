@@ -1,20 +1,20 @@
 # Folio Universal Editor: Marketplace and release materials
 
-This file holds the materials for the 1.0.0 release. The owner authorized version 1.0.0, publisher `smithja06`, the display name Folio Universal Editor and an automatic GitHub Actions release. Nothing is released until the owner pushes the `v1.0.0` tag. The extension's `README.md` is the Marketplace page body, and `CHANGELOG.md` is the release notes.
+This file holds the Marketplace materials. They were written for 1.0.0 and updated for 1.1.0. The owner authorized version 1.0.0, publisher `smithja06`, the display name Folio Universal Editor and an automatic GitHub Actions release. Nothing is released until the owner pushes the `v1.0.0` tag. The extension's `README.md` is the Marketplace page body, and `CHANGELOG.md` is the release notes.
 
 ## Listing metadata
 
 | Field | Value |
 | --- | --- |
 | Display name | Folio Universal Editor |
-| Short description (manifest `description`) | Opt-in editors for Markdown, plain text, Word documents and spreadsheets, plus a read-only PDF viewer. |
+| Short description (manifest `description`) | A visual Markdown editor with Split and source modes, spell check, Mermaid and math, plus local editors for Word (.docx), Excel (.xlsx), CSV and plain text, and a PDF viewer. (From 1.1.0. Before that: "Opt-in editors for Markdown, plain text, Word documents and spreadsheets, plus a read-only PDF viewer.") |
 | Extension ID | `smithja06.folio-universal-editor`. Builds before 1.0.0 used `smithja06.folio-markdown-editor`. |
 | Publisher | `smithja06` |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | License | MIT, with third-party notices |
-| Categories | Visualization, Other (from 1.0.1) |
-| Keywords | 20 search keywords in `extension/package.json`, led by markdown, markdown editor, wysiwyg and visual editor (from 1.0.1) |
-| Platform statement | Qualified on desktop VS Code 1.100.0, 1.147.0 and 1.148.0 on Windows 11 x64. Other platforms are not qualified. |
+| Categories | Visualization, Other (from 1.1.0) |
+| Keywords | 20 search keywords in `extension/package.json`, led by markdown, markdown editor, wysiwyg and visual editor (from 1.1.0) |
+| Platform statement | Desktop VS Code 1.100.0 and later on Windows 11 x64 and on macOS (Apple Silicon and Intel). CI runs the desktop suites on all three with 1.100.0 and the current stable. Linux, WSL and Remote are not qualified. |
 | Required disclosure | Folio is not a complete replacement for Microsoft Word, Microsoft Excel or Adobe Acrobat. PDF exports are untagged and not PDF/UA. |
 
 ## Short listing text
@@ -42,7 +42,7 @@ $env:FOLIO_SCREENSHOTS = '1'
 npx playwright test --config playwright.vscode.config.ts --output test-results/screens
 ```
 
-The Marketplace only shows images from public HTTPS URLs. From 1.0.1 the extension README embeds them. The repository `smithja06/universal-markdown-editor-extension` is public (checked November 27, 2026, through the anonymous GitHub API), so the screenshots can use `raw.githubusercontent.com` URLs pinned to a release tag. Add them after authorization, then repackage.
+The Marketplace only shows images from public HTTPS URLs. From 1.1.0 the extension README embeds them, pinned to the `v1.1.0` tag. The repository `smithja06/universal-markdown-editor-extension` is public (checked November 27, 2026, through the anonymous GitHub API), so the screenshots can use `raw.githubusercontent.com` URLs pinned to a release tag. Add them after authorization, then repackage.
 
 ## Source companion hosting and the release workflow
 
