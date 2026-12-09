@@ -41,11 +41,19 @@ export async function openSpellingMenu(target: SpellingMenuTarget) {
     close = undefined
     menu.remove()
     document.removeEventListener('pointerdown', outside, true)
+    document.removeEventListener('keydown', escape, true)
     window.removeEventListener('blur', blur)
     if (refocus) target.focus()
   }
   const outside = (event: Event) => { if (!menu.contains(event.target as Node)) finish(false) }
   const blur = () => finish(false)
+  // Escape closes the menu even before suggestions arrive and focus moves into it.
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    finish()
+  }
   close = () => finish(false)
 
   const item = (label: string, run?: () => void) => {
@@ -69,6 +77,7 @@ export async function openSpellingMenu(target: SpellingMenuTarget) {
   const status = item('Finding suggestions…')
   host.append(menu)
   document.addEventListener('pointerdown', outside, true)
+  document.addEventListener('keydown', escape, true)
   window.addEventListener('blur', blur)
   menu.addEventListener('keydown', event => {
     const items = [...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
@@ -78,7 +87,6 @@ export async function openSpellingMenu(target: SpellingMenuTarget) {
     else if (event.key === 'ArrowUp') move(index - 1)
     else if (event.key === 'Home') move(0)
     else if (event.key === 'End') move(items.length - 1)
-    else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish() }
     else if (event.key === 'Tab') { event.preventDefault(); finish() }
   })
 
