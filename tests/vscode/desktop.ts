@@ -194,6 +194,10 @@ export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtual
       page.on('pageerror', error => messages.push({ kind: 'page error', text: error.message }))
       page.on('console', message => { if (message.type() === 'error') messages.push({ kind: 'console error', text: message.text() }) })
       await page.locator('.monaco-workbench').waitFor()
+      // Hosted CI windows start without OS focus. VS Code refreshes files and restores webview focus only in a focused window.
+      await page.bringToFront().catch(() => undefined)
+      // Focus emulation makes the workbench behave as focused even when another window has OS focus.
+      await page.context().newCDPSession(page).then(session => session.send('Emulation.setFocusEmulationEnabled', { enabled: true })).catch(() => undefined)
       await waitForFile(join(bridge, 'ready'), child)
       await use({
         page, workspace, command,

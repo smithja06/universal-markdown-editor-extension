@@ -86,8 +86,9 @@ test('follows live VS Code light, dark and high-contrast themes across Folio', a
   await expect(frame.getByText('Colors follow the VS Code theme.')).toBeVisible()
   const scrollers = ['.visual-scroll', '.source-editor .cm-scroller', '.property-panel']
   for (const [theme, appearance, bodyClass, thumb] of [
-    ['Light+', 'light', 'vscode-light', 'rgb(139, 139, 139)'],
-    ['Dark+', 'dark', 'vscode-dark', 'rgb(113, 131, 120)'],
+    // Theme IDs, not labels: the labels changed between VS Code 1.100 and the current release.
+    ['Default Light+', 'light', 'vscode-light', 'rgb(139, 139, 139)'],
+    ['Default Dark+', 'dark', 'vscode-dark', 'rgb(113, 131, 120)'],
     ['Default High Contrast', 'dark', 'vscode-high-contrast', 'rgb(113, 131, 120)'],
     ['Default High Contrast Light', 'light', 'vscode-high-contrast-light', 'rgb(139, 139, 139)'],
   ]) {
