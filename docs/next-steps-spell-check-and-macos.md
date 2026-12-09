@@ -1,6 +1,16 @@
 # Next steps: spell check and macOS support
 
-Status: plan, November 27, 2026. macOS Phase A started December 9, 2026 (see Phase A progress). Folio Universal Editor 1.0.0 is qualified on Windows 11 with VS Code 1.100 to 1.148. This plan covers the two features proposed next. Neither is started.
+Status: **spell check and macOS Phase A shipped in 1.1.0 (December 9, 2026).** macOS Phase B (native in-place Save on macOS) and Linux remain open. The release evidence is in [docs/release/1.1.0-release-record.md](release/1.1.0-release-record.md).
+
+| Item | Status in 1.1.0 |
+| --- | --- |
+| Spell check | **Shipped.** Markdown Visual, DOCX and TXT. English (US). Markdown source and spreadsheet cells are not checked. |
+| macOS Phase A | **Shipped.** Supported on Apple Silicon and Intel, with saved copies for DOCX, XLSX and CSV grid edits. Automated desktop evidence comes from GitHub's macOS runners. An owner session on a physical Mac (VoiceOver, Finder tags, iCloud folders) is still recommended. |
+| macOS Phase B | Open. Needs the design below. |
+| Linux | Open. Unit and browser tests run on Linux in CI. The desktop suites do not yet. |
+| More dictionaries, spreadsheet cells | Open. |
+
+Original plan, November 27, 2026: Folio Universal Editor 1.0.0 is qualified on Windows 11 with VS Code 1.100 to 1.148. This plan covers the two features proposed next. Neither is started.
 
 | | Spell check | macOS support |
 | --- | --- | --- |
@@ -117,16 +127,14 @@ Folio has no native binaries. The extension host code, the webviews, the IronCal
 
 Size: about 1 to 2 sessions of fixes plus CI setup, and one owner test session on a Mac.
 
-### Phase A progress (branch `macos-phase-a`, December 9, 2026)
-
-Done, and still waiting on the first macOS CI run:
+### Phase A as shipped in 1.1.0
 
 - **CI.** `.github/workflows/ci.yml` runs lint, type checks, unit tests and the Chromium tests on `windows-latest` and `macos-latest` for every pull request and push to `main`. A `desktop-macos` job runs the desktop VS Code suites on macOS against VS Code 1.100.0 and 1.148.0, and logs `sw_vers`, the architecture and `diskutil info` for the test volume. The fixtures live in `$RUNNER_TEMP` because `$TMPDIR` sits under the `/var` symlink.
 - **Paths.** `extension/src/pathCompare.ts` compares local paths the way each platform's default volume does. On Windows it folds case, so save-journal names are the same as in 1.0.0. On macOS it folds case and Unicode normalization. Linux paths stay exact. Used by the spreadsheet copy check, the save journal and workspace containment.
 - **Image picker on macOS.** `extension/src/macVolume.ts` and `onQualifiedMacVolume` accept internal, fixed, writable APFS or HFS+ volumes, from `df -P` and `diskutil info -plist`. Missing fields fail closed. iCloud Drive (`~/Library/Mobile Documents`) and File Provider folders (`~/Library/CloudStorage`) are refused. The picker's refusal message now names both platforms.
 - **Desktop tests.** The native Save suite skips off Windows. The new `tests/vscode/reviewedCopies.vscode.ts` proves that DOCX and XLSX Save on macOS keeps the draft, explains why and leaves the original byte-for-byte unchanged. The harness finds VS Code's macOS binary under either name, `Code` or `Electron`.
 
-Next: read the macOS CI results and fix what they find, then an owner acceptance session on a real Mac. Then update the README, the changelog and the supported-environments table, and release 1.1.0.
+The CI desktop job and the release workflow also run release smoke tests against the packaged VSIX and, after publishing, against the version installed from the Marketplace, on both Mac architectures.
 
 ### Phase B: native Save on macOS
 

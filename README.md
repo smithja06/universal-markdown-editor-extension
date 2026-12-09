@@ -6,7 +6,7 @@ VS Code's built-in editors stay the default. You choose Folio for each file.
 
 ![Folio Markdown editor in Visual mode](docs/media/screenshots/markdown-visual.png)
 
-**Status:** version 1.0.0 is released on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=smithja06.folio-universal-editor) and on [GitHub Releases](https://github.com/smithja06/universal-markdown-editor-extension/releases). It is qualified on desktop VS Code 1.100.0, 1.147.0 and 1.148.0 on Windows 11 x64. macOS, Linux, WSL and Remote windows have not been qualified yet. VS Code for the Web is not supported.
+**Status:** version 1.1.0 is released on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=smithja06.folio-universal-editor) and on [GitHub Releases](https://github.com/smithja06/universal-markdown-editor-extension/releases). It supports desktop VS Code 1.100.0 and later on Windows 11 x64 and on macOS with Apple Silicon or Intel. CI runs the desktop test suites in real VS Code on all three. Linux, WSL and Remote windows have not been qualified yet. VS Code for the Web is not supported.
 
 ## Install
 
@@ -34,6 +34,7 @@ To go back, use **Reopen Editor With…** and choose **Text Editor**.
 - **Safe round trips.** Unchanged Markdown is kept byte-for-byte, including whitespace, fence styles, BOM and line endings. When you edit a block, Folio rewrites only that block.
 - **Rich content.** Visual mode supports headings, lists and checklists, tables with row and column commands and resizing, GitHub-style callouts, Mermaid diagrams, KaTeX math, footnotes, links, wiki links and a live table of contents.
 - **Workspace aware.** Workspace raster images render in Visual and Split. Ctrl+click (Cmd+click on macOS) follows a relative Markdown link.
+- **Spell check.** Misspelled words are underlined in Visual mode, DOCX and plain text, with suggestions, a shared user dictionary and a keyboard-accessible menu (Shift+F10, F7 for the next issue). Code, links and identifiers are skipped.
 - **Editing aids.** Type `/` on an empty line for insert commands, and drag blocks by their handles to move them. The properties sidebar has a heading outline, a YAML front matter form and document statistics.
 - **Export.** **Export → Export PDF…** shows what will change in the PDF and a preview, then saves a new PDF file. Exported PDFs are not tagged and do not meet PDF/UA.
 - **Recovery.** If an edit is interrupted or conflicts, **View pending Markdown** and **Copy pending draft** let you inspect and recover it.
@@ -110,7 +111,7 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`. The workflow tests and 
 
 ## Roadmap
 
-The next planned work is spell check and macOS qualification, described in [docs/next-steps-spell-check-and-macos.md](docs/next-steps-spell-check-and-macos.md).
+Spell check and macOS support shipped in 1.1.0. The remaining roadmap (in-place Save on macOS, Linux, more dictionaries) is in [docs/next-steps-spell-check-and-macos.md](docs/next-steps-spell-check-and-macos.md).
 
 ## License
 
