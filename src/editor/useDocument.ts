@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { SpellCheck } from '../spellcheck/prosemirror'
 import { CaretPlacement } from './caretPlacement'
 import { useEditor } from '@tiptap/react'
 import { Extension } from '@tiptap/core'
@@ -103,7 +104,7 @@ export function useDocument(notify: (message: string) => void, visualScroll: Ref
   }, [])
 
   const editor = useEditor({
-    extensions: [...createExtensions(resources ? [...nodeViewExtensions, workspaceImageExtension(resources)] : nodeViewExtensions), VisualSearchDecorations, CaretPlacement, Extension.create({
+    extensions: [...createExtensions(resources ? [...nodeViewExtensions, workspaceImageExtension(resources)] : nodeViewExtensions), VisualSearchDecorations, CaretPlacement, SpellCheck, Extension.create({
       name: 'workspaceEditing',
       addProseMirrorPlugins: () => [new Plugin({ filterTransaction: transaction => {
         if (!transaction.docChanged || transaction.getMeta('folio.host') === true) return true
@@ -118,7 +119,7 @@ export function useDocument(notify: (message: string) => void, visualScroll: Ref
       } })],
     })],
     shouldRerenderOnTransaction: false,
-    editorProps: { attributes: { 'aria-label': 'Visual document editor', 'aria-multiline': 'true', role: 'textbox', spellcheck: 'true' } },
+    editorProps: { attributes: { 'aria-label': 'Visual document editor', 'aria-multiline': 'true', role: 'textbox', spellcheck: 'false' } },
     onUpdate: () => visualUpdate.current(),
     onSelectionUpdate: () => selectionUpdate.current(),
   })

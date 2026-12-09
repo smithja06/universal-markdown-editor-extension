@@ -1,12 +1,26 @@
 # Folio Universal Editor changelog
 
-## 1.0.1
+## 1.1.0
 
-Marketplace listing update. The editors are unchanged from 1.0.0.
+Folio now supports macOS and checks spelling.
 
-- The Marketplace page now shows screenshots of the Markdown, DOCX, spreadsheet and PDF export editors.
-- Added search keywords and the Visualization category, and a clearer description.
-- The install instructions now point to the Marketplace.
+### macOS
+
+- Supported on macOS with Apple Silicon and Intel, in desktop VS Code 1.100.0 and later. Every desktop test runs in real VS Code windows on GitHub's Apple Silicon and Intel macOS runners and on Windows, with VS Code 1.100.0 and the current stable release.
+- DOCX, XLSX and CSV grid edits on macOS are kept as recoverable drafts and saved as separate copies. Folio never replaces the original there, and the editor now says so in macOS terms.
+- The workspace image picker works on internal APFS and HFS+ volumes. Network, external and removable drives, iCloud Drive and cloud storage folders are refused.
+- File names are compared the way macOS volumes do, ignoring case and Unicode normalization, so a copy can't be saved over the file it came from under a differently written name.
+
+### Spell check
+
+- Misspelled words are underlined in the Markdown Visual, DOCX and plain text editors, using an English (US) Hunspell dictionary in a background worker. Code, math, links, URLs, email addresses, file paths, words with digits, acronyms and identifiers are never checked.
+- A spelling menu, opened by right-click, Shift+F10 or the Menu key, offers up to five suggestions, Add to dictionary, Ignore and Turn off spell check. F7 moves to the next misspelled word. The menu works fully from the keyboard.
+- The user dictionary is shared by all Folio editors and kept between sessions. Words from Code Spell Checker's settings are accepted, read-only.
+- New settings `folio.spellCheck.enabled` and `folio.spellCheck.useCodeSpellCheckerWords`, and the command **Folio: Toggle Spell Check**.
+
+### Marketplace listing
+
+- The listing shows screenshots of the Markdown, DOCX, spreadsheet and PDF export editors, with search keywords, the Visualization category and a clearer description. The install steps point to the Marketplace.
 
 ## 1.0.0
 

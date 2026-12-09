@@ -78,6 +78,8 @@ const operations = {
   workspaceTrust: () => vscode.workspace.isTrusted,
   folioActive: () => vscode.extensions.getExtension('smithja06.folio-universal-editor')?.isActive ?? false,
   folioVersion: () => vscode.extensions.getExtension('smithja06.folio-universal-editor')?.packageJSON.version ?? null,
+  runCommand: ({ id }) => vscode.commands.executeCommand(id),
+  setting: ({ section, key, value }) => vscode.workspace.getConfiguration(section).update(key, JSON.parse(value), vscode.ConfigurationTarget.Global),
   runtime: () => ({ platform: process.platform, arch: process.arch, vscode: vscode.version, remote: vscode.env.remoteName ?? null }),
   editorChoices() { void vscode.commands.executeCommand('workbench.action.reopenWithEditor') },
   activeNativeLine: () => vscode.window.activeTextEditor?.selection.active.line ?? null,

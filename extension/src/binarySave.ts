@@ -5,11 +5,12 @@ import * as vscode from 'vscode'
 import { onQualifiedVolume } from './localVolume'
 import { isLocalDocumentFile } from './localDocumentFile'
 import { writeNewFile } from './newFile'
+import { saveQualificationFor } from './saveQualification'
 import { classifyJournal, readJournal, removeJournal, replaceVerified, ReplaceBusyError, ReplaceConflictError, type SaveJournal } from './verifiedReplace'
 
 export type BinaryKind = 'DOCX' | 'XLSX' | 'CSV'
 
-export const saveQualification = 'Native Save writes in place only for local files on fixed NTFS drives in Windows.'
+export const saveQualification = saveQualificationFor()
 export const rewriteLabel = 'Save and Replace'
 export const saveAsLabel = 'Save New File'
 export const externalRefusal = 'The file on disk changed after Folio opened it, so Folio did not save. Revert to load the current file, or export the draft as a copy.'

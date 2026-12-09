@@ -9,6 +9,7 @@ import { isLocalDocumentFile, readLocalDocument } from './localDocumentFile'
 import { isSameSpreadsheetFile as isSameFile } from './spreadsheetCopy'
 import { runDocxWorker } from './docxWorker'
 import { attachAppearance } from './appearance'
+import { attachSpelling } from './spelling'
 import { webviewHtml } from './webview'
 import { savePdfCopy } from './pdfCopy'
 
@@ -183,6 +184,7 @@ export class DocxEditorProvider implements vscode.CustomEditorProvider<DocxDocum
       this.activeJournals.delete(document.journalId)
     })
     attachAppearance(panel)
+    attachSpelling(panel)
     panel.webview.html = html
   }
 

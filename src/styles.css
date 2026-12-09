@@ -674,3 +674,10 @@ kbd { font: 11px/1.4 "Cascadia Code", Consolas, monospace; color: var(--muted); 
   .app[data-theme] .folio-find-current { outline: 2px solid Highlight; }
   .palette-option[aria-selected='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
 }
+
+/* Spell check: a wavy underline in the error color, and a dotted system-color underline in forced colors so the cue
+   does not depend on color alone. */
+.folio-misspelled { text-decoration: underline wavy var(--danger, #d73a49); text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+@media (forced-colors: active) { .folio-misspelled { text-decoration: underline dotted CanvasText; text-decoration-thickness: 2px; } }
+.spelling-menu { min-width: 200px; max-width: 320px; }
+.spelling-menu-separator { height: 1px; margin: 4px 2px; background: var(--line); }

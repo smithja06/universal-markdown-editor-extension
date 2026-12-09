@@ -7,8 +7,9 @@ import { expect, type Page } from '@playwright/test'
 import { writeDocx } from '../../src/document/formats/docx/write'
 import { createWorkbook } from '../../src/document/formats/spreadsheet/model'
 import { processSpreadsheet } from '../../src/document/formats/spreadsheet/xlsx'
-// Must match saveQualification in extension/src/binarySave.ts, which needs the vscode module and can't be imported here.
-const saveQualification = 'Native Save writes in place only for local files on fixed NTFS drives in Windows.'
+import { saveQualificationFor } from '../../extension/src/saveQualification'
+
+const saveQualification = saveQualificationFor()
 import { test } from './desktop'
 
 test.skip(process.platform === 'win32' && process.env.FOLIO_UNQUALIFIED_VOLUME !== '1',

@@ -7,6 +7,7 @@ export default defineConfig({
   root: fileURLToPath(new URL('./extension', import.meta.url)),
   base: './',
   plugins: [react(), tailwindcss()],
+  resolve: { alias: { 'folio-dictionary-en': fileURLToPath(new URL('./node_modules/dictionary-en', import.meta.url)) } },
   build: {
     outDir: 'dist/webview',
     assetsInlineLimit: 0,

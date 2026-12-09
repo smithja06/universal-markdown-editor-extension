@@ -2,11 +2,11 @@
 
 **A visual Markdown editor for VS Code that leaves the Markdown you didn't edit byte-for-byte unchanged.** Switch between Visual, Markdown source and Split modes, with tables, checklists, callouts, Mermaid diagrams and KaTeX math. Folio also opens Word documents, Excel workbooks, CSV and plain text files in local editors, views PDFs, and exports reviewed PDF copies.
 
-Everything runs locally. Folio has no telemetry, and VS Code's built-in editors stay the default: you choose Folio per file.
+Everything runs locally, including spell checking. Folio has no telemetry, and VS Code's built-in editors stay the default: you choose Folio per file. Folio runs on Windows and macOS (Apple Silicon and Intel).
 
-![Markdown in Folio's Visual mode, with a callout, a checklist, a table and a Mermaid diagram](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/markdown-visual.png)
+![Markdown in Folio's Visual mode, with a callout, a checklist, a table and a Mermaid diagram](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.1.0/docs/media/screenshots/markdown-visual.png)
 
-![Markdown in Split mode, with the visual editor beside the Markdown source](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/markdown-split.png)
+![Markdown in Split mode, with the visual editor beside the Markdown source](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.1.0/docs/media/screenshots/markdown-split.png)
 
 > **Folio is not a complete replacement for Microsoft Word, Microsoft Excel or Adobe Acrobat.** It edits a documented subset of each format. When a file contains something Folio cannot keep, Folio tells you before saving and never changes the original without your confirmation.
 
@@ -16,8 +16,8 @@ Everything runs locally. Folio has no telemetry, and VS Code's built-in editors 
 | --- | --- | --- |
 | Markdown (`.md`, `.markdown`) | Folio Markdown Editor | Visual, Markdown source and Split editing with VS Code Save and Undo |
 | Plain text (`.txt`) | Folio Plain Text Editor | Literal text editing with find and replace, Save, Undo and Revert |
-| Word (`.docx`) | Folio DOCX Editor | Visual editing of the supported subset, tables, Save and Save As on qualified Windows |
-| Excel (`.xlsx`) | Folio XLSX Editor | Spreadsheet grid with formulas, formatting, themes, Save and Save As on qualified Windows |
+| Word (`.docx`) | Folio DOCX Editor | Visual editing of the supported subset, tables, Save and Save As on Windows NTFS drives, saved copies on macOS |
+| Excel (`.xlsx`) | Folio XLSX Editor | Spreadsheet grid with formulas, formatting, themes, Save and Save As on Windows NTFS drives, saved copies on macOS |
 | CSV (`.csv`) | Folio CSV Editor | Spreadsheet grid with literal values. VS Code's text editor stays the default for CSV. |
 | PDF (`.pdf`) | Folio PDF Viewer | Read-only viewing, search and copy. PDF export from Markdown, TXT and DOCX. |
 
@@ -35,6 +35,16 @@ Choose **Visual** for rich editing, **Markdown** for source, or **Split** to see
 
 Visual mode supports headings, lists and checklists, tables with row and column commands and resizing, callouts, Mermaid diagrams, KaTeX math, footnotes, links, wiki links and a live table of contents. Existing workspace raster images render in Visual and Split. Ctrl+click (Cmd+click on macOS) follows a relative Markdown link.
 
+## Spell check
+
+Folio underlines misspelled words in the Markdown Visual, DOCX and plain text editors, using an English (US) Hunspell dictionary that runs locally in a background worker. Code blocks, inline code, math, Mermaid, links, URLs, email addresses, file paths, words with digits, ALL-CAPS acronyms and `camelCase` identifiers are never checked. Markdown source mode and spreadsheet cells are not checked.
+
+- Right-click a flagged word, or put the cursor in it and press **Shift+F10** or the Menu key, for up to five suggestions, **Add to dictionary**, **Ignore** (for this session) and **Turn off spell check**.
+- Press **F7** to move to the next misspelled word and open its menu.
+- Words you add are shared by every Folio editor and kept between sessions. Folio also accepts the words in Code Spell Checker's `cSpell.words` and `cSpell.userWords` settings, read-only.
+- Turn checking off or on with **Folio: Toggle Spell Check** or the `folio.spellCheck.enabled` setting. `folio.spellCheck.useCodeSpellCheckerWords` controls the Code Spell Checker words.
+- In high contrast themes the underline is dotted as well as colored.
+
 ## Plain text
 
 The Folio Plain Text Editor opens `.txt` files as literal text with find and replace, native Save, Undo/Redo and Revert. Editing is qualified for local UTF-8 files, with or without a BOM, with uniform LF or CRLF line endings, up to 16 MiB. Files with mixed or CR-only line endings open read-only, because saving would normalize them.
@@ -43,7 +53,7 @@ The Folio Plain Text Editor opens `.txt` files as literal text with find and rep
 
 The Folio DOCX Editor opens the supported subset of `.docx` for visual editing: headings, paragraphs, bold, italic, underline, strikethrough, font, size in points, text color, highlight, alignment, paragraph indentation, lists, links, and rectangular tables with column resizing and row and column commands. It also supports find and replace, Undo/Redo, Revert and recovery. Complex packages, or tables with merged or nested cells, open with an explanation instead of being changed. **Download original** retrieves the exact package you opened.
 
-![A Word document in the Folio DOCX Editor, with a heading, a link, a list and a table](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/docx-editor.png)
+![A Word document in the Folio DOCX Editor, with a heading, a link, a list and a table](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.1.0/docs/media/screenshots/docx-editor.png)
 
 ## Spreadsheets (XLSX and CSV)
 
@@ -59,7 +69,7 @@ The Folio XLSX and CSV editors show a spreadsheet grid with:
 
 **Formulas use the IronCalc engine (0.9.1).** Folio calculates common spreadsheet functions and suggests only functions verified against IronCalc. Formula text and Excel's stored results are kept. An existing workbook opens with its stored results, and calculation starts when you choose **Enable calculation** or type a formula. A formula with no result shows **Not calculated**. When a workbook contains functions IronCalc does not calculate, Folio shows Excel's stored results and tells you which values may be out of date. INDIRECT, OFFSET, external links and structured table references are not rewritten during row or column changes.
 
-![An Excel workbook in Folio's spreadsheet grid, with currency formats, conditional formatting and formula suggestions](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/xlsx-editor.png)
+![An Excel workbook in Folio's spreadsheet grid, with currency formats, conditional formatting and formula suggestions](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.1.0/docs/media/screenshots/xlsx-editor.png)
 
 CSV cells are literal text, so leading zeros and long identifiers are never converted. Folio detects comma, semicolon, tab and pipe separators and keeps the original dialect when saving.
 
@@ -67,7 +77,9 @@ CSV cells are literal text, so leading zeros and long identifiers are never conv
 
 **Native Save requires Windows and a local file on a fixed NTFS drive.** There, **Save** writes your edits back to the file you opened. Folio checks that the file has not changed since you opened it, holds an exclusive lock while writing, reads the result back to verify it, and keeps a save journal so an interrupted save can be finished or undone the next time you open the file. A newer change from another app is never overwritten. The first Save of each file asks before replacing it in Folio's supported format and lists what the original will lose, such as Word page layout, or workbook charts and pivot tables. **Save As** always creates a new file and never replaces an existing one.
 
-Everywhere else, including macOS, Linux, WSL, Remote windows, network drives and removable drives, in-place Save is not available for these formats. Folio keeps a recoverable draft, and the editor explains why. Use **Export DOCX copy…** or the spreadsheet **Export** menu to save a separate file. CSV files still save exactly as text when you edit them in VS Code's text editor.
+**On macOS**, Folio keeps DOCX, XLSX and CSV grid edits as recoverable drafts and saves them as separate copies. It never replaces the original file. Use **Export DOCX copy…** or the spreadsheet **Export** menu. In-place Save on macOS is planned; macOS has no mandatory file locks, so it needs its own safety design.
+
+Everywhere else, including Linux, WSL, Remote windows, network drives and removable drives, in-place Save is not available for these formats either. Folio keeps a recoverable draft, and the editor explains why. Use **Export DOCX copy…** or the spreadsheet **Export** menu to save a separate file. CSV files still save exactly as text when you edit them in VS Code's text editor.
 
 ## Original files and recovery
 
@@ -83,7 +95,7 @@ Everywhere else, including macOS, Linux, WSL, Remote windows, network drives and
 - In the Markdown, TXT and DOCX editors, choose **Export → Export PDF…**. Pick the page size, orientation, margins and file name, review the listed fidelity changes and a validated preview, then choose **Save PDF copy…**. Folio saves only to a new file.
 - Exported PDFs include a document language, a title and heading bookmarks. **They are not tagged and are not guaranteed to meet PDF/UA accessibility requirements.** Characters without a bundled font, such as CJK text and emoji, print as code points like `[U+4E2D]`.
 
-![The Export PDF dialog, with the fidelity review and a validated preview](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/pdf-export-preview.png)
+![The Export PDF dialog, with the fidelity review and a validated preview](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.1.0/docs/media/screenshots/pdf-export-preview.png)
 
 ## Appearance
 
@@ -100,6 +112,8 @@ Folio follows your VS Code color theme by default, including high contrast theme
 | Undo, Redo | Ctrl+Z, Ctrl+Y | Cmd+Z, Cmd+Shift+Z |
 | Find | Ctrl+F | Cmd+F |
 | Bold, italic, underline (Markdown, DOCX and spreadsheet cells) | Ctrl+B, Ctrl+I, Ctrl+U | Cmd+B, Cmd+I, Cmd+U |
+| Next misspelled word | F7 | F7 |
+| Spelling menu for the word at the cursor | Shift+F10 or Menu key | Shift+F10 |
 
 The mode shortcuts apply in the Markdown editor when no input has focus. Folio's mode, properties and heading commands are also in the Command Palette under **Folio**.
 
@@ -111,10 +125,13 @@ Folio has no telemetry and makes no network requests for your documents. Documen
 
 | Environment | Status |
 | --- | --- |
-| Desktop VS Code 1.100.0, 1.147.0 and 1.148.0 on Windows 11 x64 | **Qualified.** All editors, plus native Save on local fixed NTFS drives. |
+| Desktop VS Code 1.100.0 or later on Windows 11 x64 | **Supported.** All editors, plus native Save on local fixed NTFS drives. |
+| Desktop VS Code 1.100.0 or later on macOS, Apple Silicon and Intel | **Supported.** All editors and spell check. DOCX, XLSX and CSV grid edits save as copies. The workspace image picker works on internal APFS and HFS+ volumes, outside iCloud Drive and cloud storage folders. |
 | Other Windows drives (network, removable, non-NTFS) | Editors work. DOCX, XLSX and CSV grid edits use recoverable drafts and exported copies. |
-| macOS, Linux, WSL, Remote and Codespaces | **Not qualified.** These have not been tested for this release. |
+| Linux, WSL, Remote and Codespaces | **Not qualified.** These have not been tested for this release. |
 | VS Code for the Web | Not supported |
+
+Each release runs Folio's automated desktop tests in real VS Code windows on GitHub's Apple Silicon and Intel macOS runners and on Windows, with VS Code 1.100.0 and the current stable release.
 
 Folio requires a trusted workspace. In Restricted Mode, keep using VS Code's text editor.
 
@@ -123,8 +140,9 @@ Folio requires a trusted workspace. In Restricted Mode, keep using VS Code's tex
 - DOCX: page layout, headers and footers, comments, tracked changes, text boxes, fields, merged or nested tables, and other unsupported content are listed before the first Save and are not kept. Theme fonts use Folio's default font, and theme colors use the fixed color Word stores with them. Both are listed as approximations. A highlight color outside Word's named highlight colors is saved as character shading. Fonts display only when installed on your computer.
 - XLSX: charts, pivot tables, defined names, structured table metadata, external connections and other unsupported workbook parts are listed before the first Save and are not kept. Macros are rejected. Theme colors are stored as fixed colors. Files are limited to 16 MiB, 64 sheets and 150,000 cells.
 - PDF export is untagged, has no OCR, and prints characters without a bundled font as code points.
-- Image insertion references existing workspace images only. It is available on Windows NTFS workspaces only, and Folio never uploads or copies images.
-- Native Save for DOCX and XLSX is limited to Windows local fixed NTFS drives.
+- Image insertion references existing workspace images only. Browsing is available on Windows fixed NTFS drives and on internal macOS volumes, and Folio never uploads or copies images.
+- Native Save for DOCX and XLSX is limited to Windows local fixed NTFS drives. On macOS, save copies.
+- Spell check is English (US) only. Markdown source mode and spreadsheet cells are not checked.
 
 ## Install
 

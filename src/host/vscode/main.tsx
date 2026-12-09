@@ -15,6 +15,7 @@ import { RecoveryNotice } from './RecoveryNotice'
 import { accentTheme } from '../../appearance'
 import { colorPreferences, connectWebviewAppearance, effectiveTheme } from './appearance'
 import { PdfWorkspace } from './PdfWorkspace'
+import { connectWebviewSpelling } from '../../spellcheck/settings'
 
 const SpreadsheetWorkspace = lazy(() => import('./SpreadsheetWorkspace').then(module => ({ default: module.SpreadsheetWorkspace })))
 
@@ -40,6 +41,7 @@ if (container) {
   else {
     const vscode = acquireVsCodeApi()
     connectWebviewAppearance(message => vscode.postMessage(message))
+    connectWebviewSpelling(message => vscode.postMessage(message))
     const connection = crypto.randomUUID()
     const post = (message: ClientMessage) => vscode.postMessage({ connection, message })
     const transport = {

@@ -18,3 +18,12 @@ describe('comparablePath', () => {
     expect(comparablePath('/home/me/Budget.xlsx', 'linux')).not.toBe(comparablePath('/home/me/budget.xlsx', 'linux'))
   })
 })
+
+describe('saveQualificationFor', () => {
+  it('explains unavailable in-place Save in each platform’s terms', async () => {
+    const { saveQualificationFor } = await import('../../../extension/src/saveQualification')
+    expect(saveQualificationFor('darwin')).toMatch(/^On macOS, Folio does not replace DOCX, XLSX or CSV grid files in place yet\.$/)
+    expect(saveQualificationFor('win32')).toContain('fixed NTFS drives in Windows')
+    expect(saveQualificationFor('linux')).toContain('Folio saves copies')
+  })
+})

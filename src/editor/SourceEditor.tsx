@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Compartment, EditorState, Transaction, type Extension } from '@codemirror/state'
 import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
+import { codeMirrorSpellCheck } from '../spellcheck/codemirror'
 import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory, redo } from '@codemirror/commands'
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
 import { syntaxTree } from '@codemirror/language'
@@ -32,7 +33,9 @@ function sourceSettings({ lineNumberDisplay, wordWrap, readOnly, plainText }: Pr
     ...(lineNumberDisplay ? [lineNumbers(), highlightActiveLineGutter()] : []),
     ...(wordWrap ? [EditorView.lineWrapping] : []),
     EditorState.readOnly.of(!!readOnly), EditorView.editable.of(!readOnly),
-    EditorView.contentAttributes.of({ 'aria-label': plainText ? 'Plain text editor' : 'Markdown source editor', 'aria-multiline': 'true', tabindex: '0' }),
+    EditorView.contentAttributes.of({ 'aria-label': plainText ? 'Plain text editor' : 'Markdown source editor', 'aria-multiline': 'true', tabindex: '0', spellcheck: 'false' }),
+    // Markdown source is mostly syntax; plain text is prose.
+    ...(plainText ? [codeMirrorSpellCheck()] : []),
   ]
 }
 

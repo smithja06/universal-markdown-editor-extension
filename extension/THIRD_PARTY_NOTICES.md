@@ -78,7 +78,7 @@ authorization of the copyright holder.
 
 The EPL 2.0 text is in `EPL-2.0.txt` (copied from the elkjs 0.12.1 package) and the EPL 1.0 text in `EPL-1.0.txt`. Folio selects the EPL 2.0 for elkjs and ELK.
 
-**Corresponding source.** `npm run source:companion` (scripts/elk-source-companion.mjs) downloads the pinned elkjs and ELK commits, the EMF GWT, Xtext Xbase, Guava GWT and GWT source JARs and the published elkjs package. It verifies each SHA-256 (and the lockfile integrity for the npm package) and writes `folio-elk-source-companion.zip` with build instructions, the licenses, Folio's lockfile and build configuration, and the hash of the packaged ELK chunk. The `.melk` option sources and the MELK generator source are in the ELK archive. The generator itself is a build tool and is not distributed. The archive for this version is published beside the release: [folio-elk-source-companion-1.0.1.zip](https://github.com/smithja06/universal-markdown-editor-extension/releases/download/v1.0.1/folio-elk-source-companion-1.0.1.zip). Its `manifest.json` records the SHA-256 of the ELK chunk in this package. Each Folio version has its own archive under its own release tag.
+**Corresponding source.** `npm run source:companion` (scripts/elk-source-companion.mjs) downloads the pinned elkjs and ELK commits, the EMF GWT, Xtext Xbase, Guava GWT and GWT source JARs and the published elkjs package. It verifies each SHA-256 (and the lockfile integrity for the npm package) and writes `folio-elk-source-companion.zip` with build instructions, the licenses, Folio's lockfile and build configuration, and the hash of the packaged ELK chunk. The `.melk` option sources and the MELK generator source are in the ELK archive. The generator itself is a build tool and is not distributed. The archive for this version is published beside the release: [folio-elk-source-companion-1.1.0.zip](https://github.com/smithja06/universal-markdown-editor-extension/releases/download/v1.1.0/folio-elk-source-companion-1.1.0.zip). Its `manifest.json` records the SHA-256 of the ELK chunk in this package. Each Folio version has its own archive under its own release tag.
 
 ## PDF viewer and export
 
@@ -91,6 +91,10 @@ Folio uses the MIT option for IronCalc XLSX 0.9.1. The complete engine notice, p
 ## DOCX and workbook codecs
 
 The DOCX and spreadsheet codecs in `dist/docx-codec.cjs` and `dist/spreadsheet-codec.cjs` bundle fflate 0.8.3 (MIT) for ZIP packages and the saxes 6.0.0 (ISC) XML parser with its xmlchars 2.2.0 (MIT) dependency. Their license texts are in dist/DOCX_THIRD_PARTY_NOTICES.txt.
+
+## Spell checker
+
+Spell check runs nspell 2.1.5 (MIT, Copyright (c) 2016 Titus Wormer) with its dependency is-buffer 2.0.5 (MIT, Copyright (c) Feross Aboukhadijeh) in a worker, over the en_US Hunspell dictionary from dictionary-en 4.0.0, which is derived from SCOWL (Spell Checker Oriented Word Lists) 2020.12.07 by Kevin Atkinson and others. The dictionary is licensed under the terms in `SPELLING_DICTIONARY_LICENSE.txt`, which reproduces its full copyright, source and credit notices, including the WordNet, Ispell and other source licenses. The MIT license text follows below.
 
 ## DOMPurify
 

@@ -4,6 +4,7 @@ import * as vscode from 'vscode'
 import { concurrentWorkspaceImages, connectionMessage, isClientMessage, spliceSource, type ClientMessage, type DocumentState, type HostMessage, type PendingCheckpoint } from '../../src/host/vscode/protocol'
 import { isId, recoveryPrefix, type RecoveryDraft } from '../../src/host/vscode/recovery'
 import { attachAppearance, initializeAppearance } from './appearance'
+import { attachSpelling, initializeSpelling } from './spelling'
 import { webviewHtml } from './webview'
 import { encodeRecoveryBase, recoveryGeneration, unpackRecovery, type PackedRecovery } from './packedRecovery'
 import { nativeCommands, type NativeAction } from '../../src/host/vscode/nativeCommands'
@@ -269,6 +270,7 @@ export class FolioEditorProvider implements vscode.CustomTextEditorProvider, vsc
       return
     }
     attachAppearance(panel)
+    attachSpelling(panel)
     panel.webview.html = html
   }
 
@@ -611,6 +613,7 @@ export class FolioEditorProvider implements vscode.CustomTextEditorProvider, vsc
 
 export async function activate(context: vscode.ExtensionContext) {
   initializeAppearance(context.globalState)
+  initializeSpelling(context)
   let workspace = context.storageUri?.toString()
   if (!workspace) {
     // Empty windows have workspace state but no extension storage directory.
