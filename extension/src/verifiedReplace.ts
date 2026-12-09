@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, mkdir, open, readFile, rename, stat, unlink, type FileHandle } from 'node:fs/promises'
 import { join } from 'node:path'
+import { comparablePath } from './pathCompare'
 
 /**
  * libuv's `UV_FS_O_EXLOCK`. On Windows it opens the file with share mode 0, so while Folio holds the handle no other
@@ -28,12 +29,8 @@ const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 const code = (error: unknown) => (error as NodeJS.ErrnoException | undefined)?.code
 
-function pathKey(path: string) {
-  return process.platform === 'win32' ? path.toLowerCase() : path
-}
-
 export function journalPath(directory: string, path: string) {
-  return join(directory, `folio-save-${createHash('sha256').update(pathKey(path)).digest('hex').slice(0, 32)}.journal`)
+  return join(directory, `folio-save-${createHash('sha256').update(comparablePath(path)).digest('hex').slice(0, 32)}.journal`)
 }
 
 export function encodeJournal(journal: SaveJournal) {

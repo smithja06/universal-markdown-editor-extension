@@ -1,0 +1,112 @@
+# Checks every pull request and push to main on Windows and macOS.
+#
+# "checks" runs lint, type checks, unit tests and the Chromium browser tests on both platforms.
+# "desktop-macos" runs the desktop VS Code suites against a real VS Code window on macOS. GitHub's macOS runners have
+# a logged-in desktop session, so this is the automated part of macOS qualification. Windows desktop suites stay a
+# local qualification step before tagging, as described in docs/extension-qualification.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint and type checks
+        run: |
+          npm run lint
+          npx tsc --noEmit
+          npx tsc --project extension/tsconfig.json
+
+      - name: Unit and integration tests
+        run: npx vitest run
+
+      - name: Browser tests
+        run: |
+          npx playwright install chromium
+          npx playwright test --workers=2 --retries=1
+
+  desktop-macos:
+    name: Desktop VS Code suites (macOS, VS Code ${{ matrix.vscode }})
+    strategy:
+      fail-fast: false
+      matrix:
+        vscode: ['1.100.0', '1.148.0']
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install VS Code ${{ matrix.vscode }}
+        run: |
+          curl --fail --location --silent --show-error --output vscode.zip \
+            "https://update.code.visualstudio.com/${{ matrix.vscode }}/darwin-universal/stable"
+          ditto -x -k vscode.zip "$RUNNER_TEMP/vscode"
+          app="$RUNNER_TEMP/vscode/Visual Studio Code.app"
+          for name in Code Electron; do
+            if [ -x "$app/Contents/MacOS/$name" ]; then echo "FOLIO_VSCODE_EXECUTABLE=$app/Contents/MacOS/$name" >> "$GITHUB_ENV"; break; fi
+          done
+          echo "FOLIO_VSCODE_CLI_JS=$app/Contents/Resources/app/out/cli.js" >> "$GITHUB_ENV"
+          sw_vers
+          uname -m
+
+      - name: Build the extension
+        run: npm run build:extension
+
+      - name: Record the test volume
+        run: |
+          mkdir -p "$RUNNER_TEMP/folio-tests"
+          df -P "$RUNNER_TEMP/folio-tests"
+          diskutil info "$(df -P "$RUNNER_TEMP/folio-tests" | tail -1 | sed -E 's/.*[0-9]+% +//')"
+
+      # $TMPDIR is under /var, a symlink to /private/var. Folio's image picker refuses linked workspace roots, so the
+      # fixtures live in the runner's real temp folder instead.
+      - name: Desktop suites
+        env:
+          FOLIO_VSCODE_TEST_ROOT: ${{ runner.temp }}/folio-tests
+        run: npx playwright test --config playwright.vscode.config.ts --retries=1
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: desktop-macos-${{ matrix.vscode }}-results
+          path: test-results/vscode
+          retention-days: 7

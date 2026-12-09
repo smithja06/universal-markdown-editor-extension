@@ -51,6 +51,7 @@ async function editCell(page: Page, address: string, value: string) {
 const headings = (bytes: Uint8Array) => JSON.stringify(readDocx(Uint8Array.from(bytes)).document)
 
 test.describe('native binary Save on a qualified local NTFS workspace', () => {
+  test.skip(process.platform !== 'win32', 'Native in-place Save is qualified only on local fixed NTFS drives in Windows.')
   test.use({ customDialogs: true, simpleFileDialog: true })
 
   test('DOCX Save keeps font, size, color, highlight, strikethrough, alignment and indentation', async ({ desktop }) => {

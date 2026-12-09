@@ -2,18 +2,19 @@ import { createHash } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import * as vscode from 'vscode'
 import { attachmentReference } from '../../src/host/vscode/attachmentPath'
-import { isFixedNtfs, localWindowsDrive } from './localVolume'
+import { isFixedNtfs, localWindowsDrive, onQualifiedMacVolume } from './localVolume'
 import { canonicalPickerRoot, verifyPickedImage, workspaceImageExtensions } from './resources'
 
-const unsupported = 'Browsing requires a local Windows workspace on a fixed NTFS drive. You can enter a relative image reference manually.'
+const unsupported = 'Browsing requires a local workspace on a fixed NTFS drive in Windows, or on an internal APFS or HFS+ volume in macOS outside iCloud Drive and cloud storage folders. You can enter a relative image reference manually.'
 
 async function pickerRoot(document: vscode.TextDocument) {
   const { uri } = document
   const drive = localWindowsDrive(uri)
-  if (!drive) throw new Error(unsupported)
+  if (!drive && process.platform !== 'darwin') throw new Error(unsupported)
   const root = vscode.workspace.getWorkspaceFolder(uri)?.uri
   if (!root) throw new Error('Open the Markdown document in a workspace folder to browse its images.')
-  if (!await isFixedNtfs(drive) || !await canonicalPickerRoot(root).catch(() => undefined)) throw new Error(unsupported)
+  const volume = drive ? await isFixedNtfs(drive) : await onQualifiedMacVolume(root)
+  if (!volume || !await canonicalPickerRoot(root).catch(() => undefined)) throw new Error(unsupported)
   return root
 }
 

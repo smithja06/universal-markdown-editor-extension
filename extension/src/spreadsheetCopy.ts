@@ -3,11 +3,11 @@ import * as vscode from 'vscode'
 import type { SpreadsheetFormat } from '../../src/document/formats/spreadsheet/model'
 import { isSpreadsheetFilename } from '../../src/host/vscode/spreadsheetProtocol'
 import { isLocalDocumentFile } from './localDocumentFile'
+import { comparablePath } from './pathCompare'
 import { writeNewFile } from './newFile'
 
 function fileKey(uri: vscode.Uri) {
-  const path = resolve(uri.fsPath)
-  return process.platform === 'win32' ? path.toLowerCase() : path
+  return comparablePath(resolve(uri.fsPath))
 }
 
 export function isSameSpreadsheetFile(left: vscode.Uri, right: vscode.Uri) {

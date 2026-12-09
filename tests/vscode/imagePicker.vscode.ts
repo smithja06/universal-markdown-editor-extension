@@ -44,7 +44,7 @@ async function choose(page: Page, path: string) {
   await expect(input).toBeHidden()
 }
 
-test.skip(process.platform !== 'win32', 'The picker is qualified on local Windows.')
+test.skip(process.platform !== 'win32' && process.platform !== 'darwin', 'The picker is qualified on local Windows NTFS and internal macOS volumes.')
 test.use({ simpleFileDialog: true })
 
 for (const [mode, isSource, pane] of [
@@ -288,7 +288,7 @@ test.describe('unsupported workspace provider', () => {
     await command('open', { file: 'source.md', editor: 'folio', virtual: 1 })
     const dialog = await imageDialog(frame(page))
     await dialog.getByRole('button', { name: 'Browse workspace images' }).click()
-    await expect(dialog.getByRole('alert')).toContainText('local Windows workspace')
+    await expect(dialog.getByRole('alert')).toContainText('Browsing requires a local workspace')
     await expect(chooser(page)).toHaveCount(0)
     await dialog.getByLabel('Image URL').fill('../media/pixel.png')
     await dialog.getByLabel('Alternative text').fill('Provider pixel')

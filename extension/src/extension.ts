@@ -15,6 +15,7 @@ import { DocxEditorProvider, docxViewType } from './docxEditor'
 import { PdfEditorProvider, pdfViewType } from './pdfEditor'
 import { SpreadsheetEditorProvider, csvViewType, xlsxViewType } from './spreadsheetEditor'
 import { savePdfCopy } from './pdfCopy'
+import { comparablePath } from './pathCompare'
 import { BinarySaver } from './binarySave'
 import { docxMaxFileBytes } from '../../src/document/formats/docx/model'
 import { spreadsheetLimits } from '../../src/document/formats/spreadsheet/model'
@@ -126,9 +127,9 @@ async function txtFileIssue(document: vscode.TextDocument) {
 
 function within(resource: vscode.Uri, root: vscode.Uri): boolean {
   if (resource.scheme !== root.scheme || resource.authority !== root.authority) return false
-  const insensitive = resource.scheme === 'file' && process.platform === 'win32'
-  const path = insensitive ? resource.path.toLowerCase() : resource.path
-  const prefix = (insensitive ? root.path.toLowerCase() : root.path).replace(/\/$/, '')
+  const key = (path: string) => resource.scheme === 'file' ? comparablePath(path) : path
+  const path = key(resource.path)
+  const prefix = key(root.path).replace(/\/$/, '')
   return path === prefix || path.startsWith(prefix + '/')
 }
 

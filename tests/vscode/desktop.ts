@@ -31,7 +31,8 @@ function executable() {
   const candidates = process.platform === 'win32'
     ? [process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Programs', 'Microsoft VS Code', 'Code.exe'),
       process.env.ProgramFiles && join(process.env.ProgramFiles, 'Microsoft VS Code', 'Code.exe')]
-    : process.platform === 'darwin' ? ['/Applications/Visual Studio Code.app/Contents/MacOS/Electron']
+    // Newer macOS builds name the main binary Code; older ones name it Electron.
+    : process.platform === 'darwin' ? ['Code', 'Electron'].map(name => `/Applications/Visual Studio Code.app/Contents/MacOS/${name}`)
       : ['/usr/share/code/code', '/usr/bin/code', '/snap/bin/code']
   const found = candidates.find(path => path && existsSync(path))
   if (!found) throw new Error('Set FOLIO_VSCODE_EXECUTABLE to the Visual Studio Code desktop executable.')

@@ -1,7 +1,9 @@
 import { execFile } from 'node:child_process'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import * as vscode from 'vscode'
+import { macVolumeQualifies, parseDiskutilInfo, syncedMacFolder } from './macVolume'
 
 const run = promisify(execFile)
 const volumes = new Map<string, Promise<boolean>>()
@@ -32,4 +34,35 @@ export function isFixedNtfs(drive: string) {
 export async function onQualifiedVolume(uri: vscode.Uri) {
   const drive = localWindowsDrive(uri)
   return !!drive && await isFixedNtfs(drive)
+}
+
+const macVolumes = new Map<string, Promise<boolean>>()
+
+/** Mount point of a local path, from `df -P`. The last column can contain spaces. */
+async function mountPoint(path: string) {
+  const { stdout } = await run('/bin/df', ['-P', path], { timeout: 5000 })
+  const mount = /\d+%\s+(\/.*)$/.exec(stdout.trim().split('\n').at(-1) ?? '')?.[1]
+  if (!mount) throw new Error('df did not report a mount point.')
+  return mount
+}
+
+/**
+ * Whether a local macOS folder is on an internal, fixed APFS or HFS+ volume, outside iCloud Drive and File Provider
+ * folders. Network shares, disk images, removable and external drives, and anything diskutil cannot describe fail.
+ */
+export async function onQualifiedMacVolume(uri: vscode.Uri) {
+  if (process.platform !== 'darwin' || vscode.env.remoteName || uri.scheme !== 'file' || uri.authority) return false
+  const path = uri.fsPath
+  if (syncedMacFolder(path, homedir())) return false
+  try {
+    const mount = await mountPoint(path)
+    let result = macVolumes.get(mount)
+    if (!result) {
+      result = run('/usr/sbin/diskutil', ['info', '-plist', mount], { timeout: 5000 })
+        .then(({ stdout }) => macVolumeQualifies(parseDiskutilInfo(stdout)), () => false)
+      macVolumes.set(mount, result)
+      void result.then(ok => { if (!ok) macVolumes.delete(mount) })
+    }
+    return await result
+  } catch { return false }
 }
