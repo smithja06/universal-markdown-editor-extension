@@ -62,6 +62,19 @@ export function InsertDialog({ request, editor, anchors, close, chooseLocalImage
   const pending = useRef<AbortController | undefined>(undefined)
   const altField = useRef<HTMLInputElement>(null)
   useEffect(() => () => pending.current?.abort(), [])
+  // After a workspace image is chosen, focus Alternative text once it is enabled again. If VS Code has not yet returned
+  // focus to this webview from its file chooser, focus it when the webview regains focus.
+  const focusAlt = useRef(false)
+  useEffect(() => {
+    const field = altField.current
+    if (busy || !focusAlt.current || !field) return
+    focusAlt.current = false
+    field.focus()
+    if (document.activeElement === field) return
+    const retry = () => { if (field.isConnected && !field.disabled) field.focus() }
+    window.addEventListener('focus', retry, { once: true })
+    return () => window.removeEventListener('focus', retry)
+  }, [busy])
 
   function closeDialog() {
     pending.current?.abort()
@@ -91,7 +104,7 @@ export function InsertDialog({ request, editor, anchors, close, chooseLocalImage
       imageTarget.revision()
       picked.current = result.id
       setValue(result.reference)
-      requestAnimationFrame(() => altField.current?.focus())
+      focusAlt.current = true
     })
   }
 
