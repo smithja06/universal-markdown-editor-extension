@@ -12,7 +12,8 @@ export const extensionManifest = JSON.parse(readFileSync('extension/package.json
 export const extensionId = `${extensionManifest.publisher}.${extensionManifest.name}`
 
 const prefix = 'folio-vscode-test-'
-const timeout = 15_000
+// Hosted CI runners start VS Code more slowly than a workstation.
+const timeout = process.env.CI ? 60_000 : 15_000
 type Arguments = Record<string, string | number>
 type ConsoleEntry = { kind: string; text: string }
 
@@ -56,7 +57,16 @@ async function waitForFile(path: string, process?: ChildProcess) {
 
 async function stopProcess(child: ChildProcess) {
   if (child.exitCode !== null || child.signalCode !== null || !child.pid) return
-  if (process.platform !== 'win32') { child.kill(); return }
+  if (process.platform !== 'win32') {
+    // VS Code runs in its own process group here. Stop the whole group so Electron helpers don't accumulate across tests.
+    const exited = new Promise<void>(done => child.once('exit', () => done()))
+    const signal = (name: NodeJS.Signals) => { try { process.kill(-child.pid!, name) } catch { child.kill(name) } }
+    signal('SIGTERM')
+    if (await Promise.race([exited.then(() => true), delay(5000).then(() => false)])) return
+    signal('SIGKILL')
+    await Promise.race([exited, delay(5000)])
+    return
+  }
   const stop = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
   await new Promise<void>(done => { stop.once('exit', () => done()); stop.once('error', () => { child.kill(); done() }) })
 }
@@ -181,7 +191,7 @@ export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtual
         '--user-data-dir=' + profile, '--extensions-dir=' + extensions,
         '--shared-data-dir=' + join(profile, 'shared'),
         '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--skip-welcome', '--new-window', windowWorkspace,
-      ], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      ], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' })
       child.once('error', error => messages.push({ kind: 'spawn error', text: error.message }))
       const processOutput = (kind: string, data: Buffer) => {
         messages.push({ kind, text: data.toString() })
