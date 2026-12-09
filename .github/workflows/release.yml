@@ -2,12 +2,17 @@
 #
 # 1. "release" runs the checks, builds the VSIX and the ELK corresponding-source archive from the tagged commit,
 #    verifies that they match each other and the notices, and creates the GitHub Release with both files.
-# 2. "publish" then publishes that same VSIX to the Visual Studio Marketplace with Trusted Publishing (OIDC), so no
+# 2. "verify-vsix" installs that exact VSIX into clean VS Code profiles on Apple Silicon macOS, Intel macOS and
+#    Windows, with VS Code 1.100.0 and the current stable release, and runs the release smoke tests.
+# 3. "publish" then publishes that same VSIX to the Visual Studio Marketplace with Trusted Publishing (OIDC), so no
 #    token is stored. It runs in the "marketplace" environment. The publisher's Trusted Publishing policy must name
 #    owner smithja06, repository universal-markdown-editor-extension, workflow release.yml and environment
 #    marketplace. Add required reviewers to that environment to approve each publish.
 #
-# The desktop VS Code suites need real VS Code windows and stay a local qualification step before tagging.
+# 4. "marketplace-smoke" waits until the Marketplace serves the new version, installs it by ID into clean profiles on
+#    Apple Silicon and Intel macOS, and runs the smoke tests against the published package.
+#
+# The full desktop suites run in CI on every push to main (.github/workflows/ci.yml). Tag a commit only after they pass.
 name: Release
 
 on:
@@ -86,9 +91,55 @@ jobs:
           path: release/folio-*.vsix
           if-no-files-found: error
 
+  verify-vsix:
+    name: Smoke-test the release VSIX (${{ matrix.target.label }}, VS Code ${{ matrix.vscode }})
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        vscode: ['1.100.0', stable]
+        target:
+          - { os: macos-latest, label: macOS Apple Silicon, arch: arm64 }
+          - { os: macos-15-intel, label: macOS Intel, arch: x64 }
+          - { os: windows-latest, label: Windows x64, arch: x64 }
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      FOLIO_EXPECT_ARCH: ${{ matrix.target.arch }}
+      FOLIO_EXPECT_VSCODE: ${{ matrix.vscode }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: release-vsix
+
+      - uses: ./.github/actions/install-vscode
+        with:
+          version: ${{ matrix.vscode }}
+
+      - name: Smoke tests against the release VSIX
+        run: |
+          vsix="$(ls release-vsix/folio-*.vsix)"
+          mkdir -p "$RUNNER_TEMP/folio-tests"
+          FOLIO_TEST_VSIX="$vsix" FOLIO_VSCODE_TEST_ROOT="$RUNNER_TEMP/folio-tests" \
+            npx playwright test --config playwright.vscode.config.ts smoke.vscode.ts --retries=1 --output test-results/release-smoke
+
   publish:
     name: Publish to the Visual Studio Marketplace
-    needs: release
+    needs: [release, verify-vsix]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: marketplace
@@ -106,3 +157,45 @@ jobs:
 
       - name: Publish the released VSIX with Trusted Publishing
         run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath folio-*.vsix
+
+  marketplace-smoke:
+    name: Smoke-test the published version (${{ matrix.target.label }})
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { os: macos-latest, label: macOS Apple Silicon, arch: arm64 }
+          - { os: macos-15-intel, label: macOS Intel, arch: x64 }
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      FOLIO_EXPECT_ARCH: ${{ matrix.target.arch }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - uses: ./.github/actions/install-vscode
+        with:
+          version: stable
+
+      - name: Wait until the Marketplace serves this version
+        run: node scripts/ci/wait-for-marketplace.mjs "${GITHUB_REF_NAME#v}"
+
+      - name: Install from the Marketplace and smoke-test it
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p "$RUNNER_TEMP/folio-tests"
+          FOLIO_TEST_MARKETPLACE="smithja06.folio-universal-editor@$version" FOLIO_EXPECT_VERSION="$version" \
+            FOLIO_VSCODE_TEST_ROOT="$RUNNER_TEMP/folio-tests" \
+            npx playwright test --config playwright.vscode.config.ts smoke.vscode.ts --retries=2 --output test-results/marketplace-smoke
