@@ -360,7 +360,8 @@ test('Open with Folio opens XLSX and shares the chosen theme and accent with oth
   const markdownApp = markdown.locator('.app').first()
   await expect(markdownApp).toHaveAttribute('data-theme', 'dark')
   await expect(markdownApp).not.toHaveAttribute('data-host-colors')
-  await markdown.getByRole('button', { name: 'Toggle document properties' }).click()
+  // Wide windows open the properties panel by default.
+  if (!await markdown.getByRole('tab', { name: 'Appearance' }).isVisible()) await markdown.getByRole('button', { name: 'Toggle document properties' }).click()
   await markdown.getByRole('tab', { name: 'Appearance' }).click()
   const theme = markdown.getByRole('combobox', { name: 'Theme' })
   await expect(theme).toHaveValue('dark')

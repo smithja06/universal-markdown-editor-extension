@@ -80,7 +80,8 @@ test('follows live VS Code light, dark and high-contrast themes across Folio', a
   const frame = folio(page)
   await expect(visual(frame).getByRole('heading', { name: 'Scrollbars' })).toBeVisible()
   await frame.getByRole('button', { name: 'Split Editor', exact: true }).click()
-  await frame.getByRole('button', { name: 'Toggle document properties' }).click()
+  // Wide windows open the properties panel by default.
+  if (!await frame.getByRole('tab', { name: 'Appearance' }).isVisible()) await frame.getByRole('button', { name: 'Toggle document properties' }).click()
   await frame.getByRole('tab', { name: 'Appearance' }).click()
 
   await expect(frame.getByText('Colors follow the VS Code theme.')).toBeVisible()
