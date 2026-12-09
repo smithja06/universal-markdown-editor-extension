@@ -161,7 +161,7 @@ export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtual
         // startup, and a window reload racing that write can hang on the backup veto. Without update checks nothing updates.
         'telemetry.telemetryLevel': 'off', 'update.mode': 'none',
         'extensions.autoCheckUpdates': false, 'chat.disableAIFeatures': true,
-        'files.autoSave': 'off', 'files.hotExit': hotExit,
+        'files.autoSave': 'off', 'files.hotExit': hotExit, 'window.autoDetectColorScheme': false, 'window.autoDetectHighContrast': false,
         'files.simpleDialog.enable': simpleFileDialog,
         ...(customDialogs ? { 'window.dialogStyle': 'custom' } : {}),
       }))])
