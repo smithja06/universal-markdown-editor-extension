@@ -18,6 +18,10 @@ Folio now supports macOS and checks spelling.
 - The user dictionary is shared by all Folio editors and kept between sessions. Words from Code Spell Checker's settings are accepted, read-only.
 - New settings `folio.spellCheck.enabled` and `folio.spellCheck.useCodeSpellCheckerWords`, and the command **Folio: Toggle Spell Check**.
 
+### Fixes
+
+- After you choose a workspace image with **Browse workspace images**, focus now reliably moves to **Alternative text**. Before, focus could be lost because the field was still disabled when Folio tried to focus it.
+
 ### Marketplace listing
 
 - The listing shows screenshots of the Markdown, DOCX, spreadsheet and PDF export editors, with search keywords, the Visualization category and a clearer description. The install steps point to the Marketplace.
