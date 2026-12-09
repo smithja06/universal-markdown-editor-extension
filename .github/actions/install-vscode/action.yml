@@ -1,0 +1,39 @@
+name: Install VS Code
+description: Downloads a desktop VS Code build into the runner's temp folder and exports the paths the Folio desktop tests use.
+inputs:
+  version:
+    description: A VS Code version such as 1.100.0, or "stable" for the current release.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        release="$VERSION"; [ "$release" = stable ] && release=latest
+        target="$RUNNER_TEMP/vscode"
+        rm -rf "$target"; mkdir -p "$target"
+        case "$RUNNER_OS" in
+          macOS)
+            curl --fail --location --silent --show-error --retry 3 --output "$RUNNER_TEMP/vscode.zip" \
+              "https://update.code.visualstudio.com/$release/darwin-universal/stable"
+            ditto -x -k "$RUNNER_TEMP/vscode.zip" "$target"
+            app="$target/Visual Studio Code.app"
+            exe=""
+            for name in Code Electron; do [ -x "$app/Contents/MacOS/$name" ] && { exe="$app/Contents/MacOS/$name"; break; }; done
+            cli="$app/Contents/Resources/app/out/cli.js"
+            sw_vers; sysctl -n machdep.cpu.brand_string ;;
+          Windows)
+            curl --fail --location --silent --show-error --retry 3 --output "$RUNNER_TEMP/vscode.zip" \
+              "https://update.code.visualstudio.com/$release/win32-x64-archive/stable"
+            unzip -q "$RUNNER_TEMP/vscode.zip" -d "$target"
+            exe="$(cygpath -w "$target/Code.exe")"
+            cli="$(cygpath -w "$(find "$target" -path '*resources/app/out/cli.js' | head -1)")" ;;
+          *) echo "Unsupported runner OS $RUNNER_OS"; exit 1 ;;
+        esac
+        [ -n "$exe" ] && [ -n "$cli" ] || { echo "VS Code executable or cli.js not found"; exit 1; }
+        echo "FOLIO_VSCODE_EXECUTABLE=$exe" >> "$GITHUB_ENV"
+        echo "FOLIO_VSCODE_CLI_JS=$cli" >> "$GITHUB_ENV"
+        echo "Runner: $RUNNER_OS $RUNNER_ARCH ($(uname -m)); VS Code $VERSION at $exe"

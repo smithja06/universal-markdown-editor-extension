@@ -1,6 +1,6 @@
 // macOS, Linux and other unqualified volumes: DOCX and XLSX Save never writes in place. Folio keeps the draft, explains
 // why, and the original stays byte-for-byte unchanged. Windows runs this only with FOLIO_VSCODE_TEST_ROOT on a
-// volume that is not a fixed NTFS drive.
+// volume that is not a fixed NTFS drive and FOLIO_UNQUALIFIED_VOLUME=1.
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
@@ -11,8 +11,8 @@ import { processSpreadsheet } from '../../src/document/formats/spreadsheet/xlsx'
 const saveQualification = 'Native Save writes in place only for local files on fixed NTFS drives in Windows.'
 import { test } from './desktop'
 
-test.skip(process.platform === 'win32' && !process.env.FOLIO_VSCODE_TEST_ROOT,
-  'Windows qualifies native Save on fixed NTFS drives. Set FOLIO_VSCODE_TEST_ROOT to another volume to run this there.')
+test.skip(process.platform === 'win32' && process.env.FOLIO_UNQUALIFIED_VOLUME !== '1',
+  'Windows qualifies native Save on fixed NTFS drives. Set FOLIO_VSCODE_TEST_ROOT to another volume and FOLIO_UNQUALIFIED_VOLUME=1 to run this there.')
 test.use({ customDialogs: true })
 
 function folio(page: Page) {

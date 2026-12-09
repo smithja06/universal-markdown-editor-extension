@@ -97,16 +97,18 @@ async function stageExtension(extensions: string, delayEdits: boolean) {
   ])
 }
 
-async function installVsix(profile: string, extensions: string, vsix: string) {
+/** Installs a VSIX path, or a Marketplace `publisher.name@version`, with the VS Code CLI into the isolated profile. */
+async function installVsix(profile: string, extensions: string, vsix: string, marketplace = false) {
   const app = executable()
   const cli = process.env.FOLIO_VSCODE_CLI_JS
   if (!cli) throw new Error('Set FOLIO_VSCODE_CLI_JS to the desktop build’s resources/app/out/cli.js.')
   const args = [resolve(cli), '--user-data-dir', profile, '--extensions-dir', extensions, '--shared-data-dir', join(profile, 'shared')]
   const options = { windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }
   const run = promisify(execFile)
-  await run(app, [...args, '--install-extension', resolve(vsix)], options)
+  await run(app, [...args, '--install-extension', marketplace ? vsix : resolve(vsix)], options)
   const { stdout } = await run(app, [...args, '--list-extensions', '--show-versions'], options)
-  if (!stdout.includes(`${extensionId}@${extensionManifest.version}`)) throw new Error('The expected VSIX was not installed.')
+  const expected = process.env.FOLIO_EXPECT_VERSION ?? extensionManifest.version
+  if (!stdout.includes(`${extensionId}@${expected}`)) throw new Error(`Expected ${extensionId}@${expected} to be installed, found:\n${stdout}`)
 }
 
 export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtualWorkspace: boolean; simpleFileDialog: boolean; secondWorkspace: boolean; hotExit: 'off' | 'onExitAndWindowClose'; restricted: boolean; customDialogs: boolean }>({
@@ -145,8 +147,9 @@ export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtual
     }
     try {
       await Promise.all([mkdir(workspace), mkdir(bridge), mkdir(join(profile, 'User'), { recursive: true }), mkdir(harness, { recursive: true })])
-      const vsix = process.env.FOLIO_TEST_VSIX
-      await Promise.all([vsix ? installVsix(profile, extensions, vsix) : stageExtension(extensions, delayEdits), copyFile('tests/vscode/host.cjs', join(harness, 'host.cjs')),
+      const marketplace = process.env.FOLIO_TEST_MARKETPLACE
+      const vsix = marketplace ?? process.env.FOLIO_TEST_VSIX
+      await Promise.all([vsix ? installVsix(profile, extensions, vsix, !!marketplace) : stageExtension(extensions, delayEdits), copyFile('tests/vscode/host.cjs', join(harness, 'host.cjs')),
         writeFile(join(harness, 'package.json'), JSON.stringify({
           name: 'desktop-bridge', publisher: 'folio-test', version: '0.0.1', engines: { vscode: '^1.100.0' },
           capabilities: { untrustedWorkspaces: { supported: true } },

@@ -77,6 +77,8 @@ const operations = {
   setClipboard: ({ text }) => vscode.env.clipboard.writeText(text),
   workspaceTrust: () => vscode.workspace.isTrusted,
   folioActive: () => vscode.extensions.getExtension('smithja06.folio-universal-editor')?.isActive ?? false,
+  folioVersion: () => vscode.extensions.getExtension('smithja06.folio-universal-editor')?.packageJSON.version ?? null,
+  runtime: () => ({ platform: process.platform, arch: process.arch, vscode: vscode.version, remote: vscode.env.remoteName ?? null }),
   editorChoices() { void vscode.commands.executeCommand('workbench.action.reopenWithEditor') },
   activeNativeLine: () => vscode.window.activeTextEditor?.selection.active.line ?? null,
   async read({ file, virtual }) {
