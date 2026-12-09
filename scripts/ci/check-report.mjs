@@ -18,7 +18,7 @@ const allowedSkips = {
   darwin: [/^binarySave/, /^release\.screens/],
 }[process.platform] ?? []
 // Version-gated tests that skip themselves on older VS Code releases, with the reason recorded in the test.
-const allowedTitles = [/provider outage/]
+const allowedTitles = [/provider outage/, ...(process.platform === 'win32' ? [] : [/cancelled Save As and writes only the new file/])]
 const unexpectedSkips = count('skipped').filter(result => !allowedSkips.some(pattern => pattern.test(result.file.split(/[\\/]/).at(-1))) &&
   !allowedTitles.some(pattern => pattern.test(result.title)))
 const required = { win32: ['binarySave.vscode.ts', 'imagePicker.vscode.ts', 'smoke.vscode.ts'], darwin: ['reviewedCopies.vscode.ts', 'imagePicker.vscode.ts', 'smoke.vscode.ts'] }[process.platform] ?? ['smoke.vscode.ts']

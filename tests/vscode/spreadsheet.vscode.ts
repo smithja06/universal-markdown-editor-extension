@@ -166,9 +166,10 @@ test('XLSX calculates a typed formula and offers calculation for formulas withou
   await expect(frame.getByRole('gridcell', { name: 'A1 Not calculated' })).toBeVisible()
   await expect(banner).toBeVisible()
   await editCell(page, 'C1', '=SUM(1,2,3)')
+  // The message is a toast that closes after a few seconds, so check it before waiting for the results.
+  await expect(frame.getByText('Local calculation is on for this workbook because you entered a formula.')).toBeVisible()
   await expect(frame.getByRole('gridcell', { name: 'C1 6' })).toBeVisible()
   await expect(frame.getByRole('gridcell', { name: 'A1 5' })).toBeVisible()
-  await expect(frame.getByText('Local calculation is on for this workbook because you entered a formula.')).toBeVisible()
   await expect(banner).toHaveCount(0)
   await expect(frame.getByRole('button', { name: 'Calculated' })).toBeVisible()
 

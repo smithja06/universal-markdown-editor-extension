@@ -278,6 +278,7 @@ test('DOCX rejects an old fidelity review after Revert changes the native revisi
 })
 
 test.describe('native DOCX Save As boundary', () => {
+  test.skip(process.platform !== 'win32', 'DOCX Save As writes through native Save, which is qualified only on Windows fixed NTFS drives.')
   test.use({ simpleFileDialog: true })
 
   test('keeps the original and dirty draft on a cancelled Save As and writes only the new file', async ({ desktop }) => {

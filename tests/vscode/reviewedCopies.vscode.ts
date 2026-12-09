@@ -11,6 +11,7 @@ import { saveQualificationFor } from '../../extension/src/saveQualification'
 
 const saveQualification = saveQualificationFor()
 import { test } from './desktop'
+import { dirtyDraftLabel } from './keys'
 
 test.skip(process.platform === 'win32' && process.env.FOLIO_UNQUALIFIED_VOLUME !== '1',
   'Windows qualifies native Save on fixed NTFS drives. Set FOLIO_VSCODE_TEST_ROOT to another volume and FOLIO_UNQUALIFIED_VOLUME=1 to run this there.')
@@ -38,7 +39,7 @@ test('DOCX Save keeps the draft and leaves the original unchanged', async ({ des
   await frame.getByRole('heading', { name: 'Reviewed copy' }).click()
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End')
   await page.keyboard.insertText(' edited')
-  await expect(frame.getByText('Unsaved · draft recoverable', { exact: true })).toBeVisible()
+  await expect(frame.getByText(dirtyDraftLabel, { exact: true })).toBeVisible()
   await expect(frame.getByText(saveQualification, { exact: false }).first()).toBeVisible()
 
   await attemptSave(command)
@@ -63,7 +64,7 @@ test('XLSX Save keeps the draft and leaves the original unchanged', async ({ des
   const input = frame.getByRole('textbox', { name: 'Edit A1', exact: true })
   await input.fill('Draft value')
   await input.press('Enter')
-  await expect(frame.getByText('Unsaved · draft recoverable', { exact: true })).toBeVisible()
+  await expect(frame.getByText(dirtyDraftLabel, { exact: true })).toBeVisible()
 
   await attemptSave(command)
   expect(await readFile(path)).toEqual(Buffer.from(written.bytes))
