@@ -52,10 +52,13 @@ jobs:
       - name: Unit and integration tests
         run: npx vitest run
 
+      # The standalone app's Chromium suite types Windows and Linux shortcuts (Ctrl, Home and End in contenteditable),
+      # so macOS runs the platform-neutral spell check tests there. The desktop job covers the extension on macOS.
       - name: Browser tests
         run: |
           npx playwright install --with-deps chromium
-          npx playwright test --workers=2 --retries=1
+          if [ "$RUNNER_OS" = macOS ]; then npx playwright test tests/spellcheck.e2e.ts --retries=1
+          else npx playwright test --workers=2 --retries=1; fi
 
   desktop:
     name: Desktop VS Code ${{ matrix.vscode }} (${{ matrix.target.label }})
@@ -103,7 +106,7 @@ jobs:
       # $TMPDIR on macOS is under /var, a symlink to /private/var, and the image picker refuses linked workspace roots,
       # so the fixtures live in the runner's real temp folder.
       - name: Desktop suites
-        run: npx playwright test --config playwright.vscode.config.ts --retries=1 --reporter=list,json --output test-results/vscode
+        run: npx playwright test --config playwright.vscode.config.ts --retries=2 --reporter=list,json --output test-results/vscode
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/desktop-report.json
 

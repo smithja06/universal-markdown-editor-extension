@@ -2,6 +2,7 @@ import { chmod, mkdir, readFile, readdir, rename, symlink, writeFile } from 'nod
 import { dirname, join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 import { test } from './desktop'
+import { keys } from './keys'
 
 const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=='
 const bytes = Buffer.from(pixel, 'base64')
@@ -128,7 +129,7 @@ test('keeps the last decoded selection after cancelled and undecodable replaceme
   await folio.getByRole('button', { name: 'Markdown Source', exact: true }).click()
   const source = folio.getByRole('textbox', { name: 'Markdown source editor' })
   await source.getByText('Figure: replace', { exact: true }).click()
-  await source.press('End')
+  await source.press(keys.lineEnd)
   const dialog = await imageDialog(folio, true)
   const browse = dialog.getByRole('button', { name: 'Browse workspace images' })
   const alt = dialog.getByLabel('Alternative text')

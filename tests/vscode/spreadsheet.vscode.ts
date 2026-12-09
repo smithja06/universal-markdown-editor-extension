@@ -5,6 +5,7 @@ import { createSheet, createWorkbook } from '../../src/document/formats/spreadsh
 import { processSpreadsheet } from '../../src/document/formats/spreadsheet/xlsx'
 import { accentAtHue, accentHex } from '../../src/appearance'
 import { test } from './desktop'
+import { keys } from './keys'
 
 function folio(page: Page) {
   return page.locator('iframe.webview:visible').first().contentFrame().locator('iframe#active-frame').contentFrame()
@@ -131,7 +132,7 @@ test('XLSX Ctrl+B, Ctrl+I and Ctrl+U format cells from the grid, cell editor and
   await editor.press('ControlOrMeta+i')
   await expect(editor).toBeFocused()
   await expect(editor).toHaveValue('Editor')
-  await editor.press('End')
+  await editor.press(keys.lineEnd)
   await editor.pressSequentially(' typed')
   await editor.press('Enter')
   await expect(cell('A2')).toHaveAccessibleName('A2 Editor typed')

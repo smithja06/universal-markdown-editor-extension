@@ -10,6 +10,7 @@ import { builtinThemes } from '../../src/document/formats/spreadsheet/themes'
 import { processSpreadsheet } from '../../src/document/formats/spreadsheet/xlsx'
 import { encodeJournal, journalPath } from '../../extension/src/verifiedReplace'
 import { extensionId, test } from './desktop'
+import { keys } from './keys'
 
 function folio(page: Page) {
   return page.locator('iframe.webview:visible').first().contentFrame().locator('iframe#active-frame').contentFrame()
@@ -62,8 +63,8 @@ test.describe('native binary Save on a qualified local NTFS workspace', () => {
     const frame = folio(page)
     const heading = frame.getByRole('heading', { name: 'Styled heading' })
     await heading.click()
-    await page.keyboard.press('Home')
-    await page.keyboard.press('Shift+End')
+    await page.keyboard.press(keys.lineStart)
+    await page.keyboard.press(keys.selectLineEnd)
     // Narrow windows move these toolbar menus into More formatting.
     const choose = async (menu: RegExp, item: string, compact: string) => {
       const trigger = frame.getByRole('button', { name: menu })
@@ -111,7 +112,7 @@ test.describe('native binary Save on a qualified local NTFS workspace', () => {
     await command('open', { file: 'native.docx', editor: 'folio.docx' })
     const frame = folio(page)
     await frame.getByRole('heading', { name: 'Native save' }).click()
-    await page.keyboard.press('End')
+    await page.keyboard.press(keys.lineEnd)
     await page.keyboard.insertText(' edited')
     await expect(frame.getByText('Unsaved · draft recoverable', { exact: true })).toBeVisible()
     await expect.poll(() => command('activeTabDirty')).toBe(true)
@@ -128,7 +129,7 @@ test.describe('native binary Save on a qualified local NTFS workspace', () => {
 
     // The confirmation applies to the version Folio wrote. A file held open by another app is never written.
     await frame.getByRole('heading', { name: 'Native save edited' }).click()
-    await page.keyboard.press('End')
+    await page.keyboard.press(keys.lineEnd)
     await page.keyboard.insertText(' twice')
     await expect.poll(() => command('activeTabDirty')).toBe(true)
     const release = await holdOpen(path)
@@ -144,7 +145,7 @@ test.describe('native binary Save on a qualified local NTFS workspace', () => {
     await expect(page.locator('.monaco-dialog-box')).toHaveCount(0)
 
     await frame.getByRole('heading', { name: 'Native save edited twice' }).click()
-    await page.keyboard.press('End')
+    await page.keyboard.press(keys.lineEnd)
     await page.keyboard.insertText(' thrice')
     const external = word('Changed in another app')
     await writeFile(path, external)
@@ -165,7 +166,7 @@ test.describe('native binary Save on a qualified local NTFS workspace', () => {
     await command('open', { file: 'source.docx', editor: 'folio.docx' })
     const frame = folio(page)
     await frame.getByRole('heading', { name: 'Save As source' }).click()
-    await page.keyboard.press('End')
+    await page.keyboard.press(keys.lineEnd)
     await page.keyboard.insertText(' revised')
     await expect.poll(() => command('activeTabDirty')).toBe(true)
     const input = page.locator('.quick-input-widget input:visible')

@@ -15,7 +15,9 @@ test('PDF opens only through the opt-in viewer and supports navigation, zoom, se
   await writeFile(join(workspace, file), bytes)
   await command('open', { file, editor: 'default' })
   await expect.poll(() => command('activeCustomEditor')).not.toBe('folio.pdf')
-  await expect(page.locator('iframe.webview:visible')).toHaveCount(0)
+  // VS Code 1.149 and later preview PDFs in a webview of their own, so check that no Folio viewer opened.
+  await page.waitForTimeout(1000)
+  await expect(folio(page).getByText('Read-only PDF')).toHaveCount(0)
   await command('open', { file, editor: 'folio.pdf' })
   await expect.poll(() => command('activeCustomEditor')).toBe('folio.pdf')
   const frame = folio(page)
