@@ -162,6 +162,8 @@ export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtual
         'telemetry.telemetryLevel': 'off', 'update.mode': 'none',
         'extensions.autoCheckUpdates': false, 'chat.disableAIFeatures': true,
         'files.autoSave': 'off', 'files.hotExit': hotExit, 'window.autoDetectColorScheme': false, 'window.autoDetectHighContrast': false,
+        // Recent VS Code opens the Chat side bar by default, which narrows the editor on small CI screens.
+        'window.newWindowDimensions': 'maximized', 'workbench.secondarySideBar.defaultVisibility': 'hidden',
         'files.simpleDialog.enable': simpleFileDialog,
         ...(customDialogs ? { 'window.dialogStyle': 'custom' } : {}),
       }))])
@@ -199,6 +201,7 @@ export const test = base.extend<{ desktop: Desktop; delayEdits: boolean; virtual
       // Focus emulation makes the workbench behave as focused even when another window has OS focus.
       await page.context().newCDPSession(page).then(session => session.send('Emulation.setFocusEmulationEnabled', { enabled: true })).catch(() => undefined)
       await waitForFile(join(bridge, 'ready'), child)
+      await command('runCommand', { id: 'workbench.action.closeAuxiliaryBar' }).catch(() => undefined)
       await use({
         page, workspace, command,
         read: file => command<NativeDocument>('read', { file }),
