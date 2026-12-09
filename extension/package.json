@@ -1,8 +1,8 @@
 {
   "name": "folio-universal-editor",
   "displayName": "Folio Universal Editor",
-  "description": "Opt-in editors for Markdown, plain text, Word documents and spreadsheets, plus a read-only PDF viewer.",
-  "version": "1.0.0",
+  "description": "A visual Markdown editor with Split and source modes, Mermaid and math, plus local editors for Word (.docx), Excel (.xlsx), CSV and plain text, and a PDF viewer.",
+  "version": "1.0.1",
   "publisher": "smithja06",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -13,7 +13,8 @@
     "directory": "extension"
   },
   "engines": { "vscode": "^1.100.0" },
-  "categories": ["Other"],
+  "categories": ["Visualization", "Other"],
+  "keywords": ["markdown", "markdown editor", "wysiwyg", "visual editor", "rich text", "split preview", "mermaid", "katex", "table editor", "docx", "word", "xlsx", "excel", "csv", "spreadsheet", "pdf", "pdf viewer", "pdf export", "notes", "writing"],
   "main": "./dist/extension.cjs",
   "extensionKind": ["workspace"],
   "capabilities": { "virtualWorkspaces": true, "untrustedWorkspaces": { "supported": false } },

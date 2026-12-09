@@ -1,5 +1,13 @@
 # Folio Universal Editor changelog
 
+## 1.0.1
+
+Marketplace listing update. The editors are unchanged from 1.0.0.
+
+- The Marketplace page now shows screenshots of the Markdown, DOCX, spreadsheet and PDF export editors.
+- Added search keywords and the Visualization category, and a clearer description.
+- The install instructions now point to the Marketplace.
+
 ## 1.0.0
 
 First release of Folio's optional VS Code editors. Qualified on desktop VS Code 1.100.0, 1.147.0 and 1.148.0 on Windows 11 x64. Other platforms are not yet qualified.

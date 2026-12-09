@@ -12,8 +12,8 @@ This file holds the materials for the 1.0.0 release. The owner authorized versio
 | Publisher | `smithja06` |
 | Version | 1.0.0 |
 | License | MIT, with third-party notices |
-| Suggested categories | Other, Visualization (only `Other` is in the manifest today) |
-| Suggested keywords | markdown, wysiwyg, docx, xlsx, csv, pdf, spreadsheet, editor |
+| Categories | Visualization, Other (from 1.0.1) |
+| Keywords | 20 search keywords in `extension/package.json`, led by markdown, markdown editor, wysiwyg and visual editor (from 1.0.1) |
 | Platform statement | Qualified on desktop VS Code 1.100.0, 1.147.0 and 1.148.0 on Windows 11 x64. Other platforms are not qualified. |
 | Required disclosure | Folio is not a complete replacement for Microsoft Word, Microsoft Excel or Adobe Acrobat. PDF exports are untagged and not PDF/UA. |
 
@@ -42,7 +42,7 @@ $env:FOLIO_SCREENSHOTS = '1'
 npx playwright test --config playwright.vscode.config.ts --output test-results/screens
 ```
 
-The Marketplace only shows images from public HTTPS URLs. The extension README does not embed the screenshots yet. The repository `smithja06/universal-markdown-editor-extension` is public (checked November 27, 2026, through the anonymous GitHub API), so the screenshots can use `raw.githubusercontent.com` URLs pinned to a release tag. Add them after authorization, then repackage.
+The Marketplace only shows images from public HTTPS URLs. From 1.0.1 the extension README embeds them. The repository `smithja06/universal-markdown-editor-extension` is public (checked November 27, 2026, through the anonymous GitHub API), so the screenshots can use `raw.githubusercontent.com` URLs pinned to a release tag. Add them after authorization, then repackage.
 
 ## Source companion hosting and the release workflow
 

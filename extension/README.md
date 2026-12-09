@@ -1,6 +1,12 @@
 # Folio Universal Editor
 
-Folio adds optional, local-first editors to desktop VS Code. You can write Markdown visually or as source, edit plain text, supported Word documents, Excel workbooks and CSV files, view PDFs read-only, and export reviewed PDF copies. VS Code's built-in editors stay the default. You choose Folio per file.
+**A visual Markdown editor for VS Code that leaves the Markdown you didn't edit byte-for-byte unchanged.** Switch between Visual, Markdown source and Split modes, with tables, checklists, callouts, Mermaid diagrams and KaTeX math. Folio also opens Word documents, Excel workbooks, CSV and plain text files in local editors, views PDFs, and exports reviewed PDF copies.
+
+Everything runs locally. Folio has no telemetry, and VS Code's built-in editors stay the default: you choose Folio per file.
+
+![Markdown in Folio's Visual mode, with a callout, a checklist, a table and a Mermaid diagram](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/markdown-visual.png)
+
+![Markdown in Split mode, with the visual editor beside the Markdown source](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/markdown-split.png)
 
 > **Folio is not a complete replacement for Microsoft Word, Microsoft Excel or Adobe Acrobat.** It edits a documented subset of each format. When a file contains something Folio cannot keep, Folio tells you before saving and never changes the original without your confirmation.
 
@@ -37,6 +43,8 @@ The Folio Plain Text Editor opens `.txt` files as literal text with find and rep
 
 The Folio DOCX Editor opens the supported subset of `.docx` for visual editing: headings, paragraphs, bold, italic, underline, strikethrough, font, size in points, text color, highlight, alignment, paragraph indentation, lists, links, and rectangular tables with column resizing and row and column commands. It also supports find and replace, Undo/Redo, Revert and recovery. Complex packages, or tables with merged or nested cells, open with an explanation instead of being changed. **Download original** retrieves the exact package you opened.
 
+![A Word document in the Folio DOCX Editor, with a heading, a link, a list and a table](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/docx-editor.png)
+
 ## Spreadsheets (XLSX and CSV)
 
 The Folio XLSX and CSV editors show a spreadsheet grid with:
@@ -50,6 +58,8 @@ The Folio XLSX and CSV editors show a spreadsheet grid with:
 - PNG export of a selected range.
 
 **Formulas use the IronCalc engine (0.9.1).** Folio calculates common spreadsheet functions and suggests only functions verified against IronCalc. Formula text and Excel's stored results are kept. An existing workbook opens with its stored results, and calculation starts when you choose **Enable calculation** or type a formula. A formula with no result shows **Not calculated**. When a workbook contains functions IronCalc does not calculate, Folio shows Excel's stored results and tells you which values may be out of date. INDIRECT, OFFSET, external links and structured table references are not rewritten during row or column changes.
+
+![An Excel workbook in Folio's spreadsheet grid, with currency formats, conditional formatting and formula suggestions](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/xlsx-editor.png)
 
 CSV cells are literal text, so leading zeros and long identifiers are never converted. Folio detects comma, semicolon, tab and pipe separators and keeps the original dialect when saving.
 
@@ -72,6 +82,8 @@ Everywhere else, including macOS, Linux, WSL, Remote windows, network drives and
 - The **Folio PDF Viewer** opens local PDFs read-only, with page navigation, zoom and fit modes, embedded-text search with highlights, and text selection and copy. Scripts, links, form fields and attachments stay inert. Password-protected PDFs open with an explanation. Folio does not perform OCR and never writes a PDF you view.
 - In the Markdown, TXT and DOCX editors, choose **Export → Export PDF…**. Pick the page size, orientation, margins and file name, review the listed fidelity changes and a validated preview, then choose **Save PDF copy…**. Folio saves only to a new file.
 - Exported PDFs include a document language, a title and heading bookmarks. **They are not tagged and are not guaranteed to meet PDF/UA accessibility requirements.** Characters without a bundled font, such as CJK text and emoji, print as code points like `[U+4E2D]`.
+
+![The Export PDF dialog, with the fidelity review and a validated preview](https://raw.githubusercontent.com/smithja06/universal-markdown-editor-extension/v1.0.1/docs/media/screenshots/pdf-export-preview.png)
 
 ## Appearance
 
@@ -116,11 +128,17 @@ Folio requires a trusted workspace. In Restricted Mode, keep using VS Code's tex
 
 ## Install
 
-This release candidate is distributed as a VSIX file. In VS Code, run **Extensions: Install from VSIX…** and select `folio.vsix`, or run:
+Install **Folio Universal Editor** from the Extensions view in VS Code, or run:
 
 ```sh
-code --install-extension path/to/folio.vsix
+code --install-extension smithja06.folio-universal-editor
 ```
+
+Each version's VSIX is also attached to its [GitHub release](https://github.com/smithja06/universal-markdown-editor-extension/releases). To install a VSIX, run **Extensions: Install from VSIX…**.
+
+## Feedback
+
+Bug reports and feature requests are welcome on [GitHub Issues](https://github.com/smithja06/universal-markdown-editor-extension/issues). If Folio is useful to you, a rating on the Marketplace helps other people find it.
 
 ## License
 
